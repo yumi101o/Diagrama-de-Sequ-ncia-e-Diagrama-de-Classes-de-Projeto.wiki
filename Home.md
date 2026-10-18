@@ -1,4 +1,4 @@
-Cenário de Uso: Assinar Plano de Refeições — Minha Refeição
+# **Cenário de Uso: Assinar Plano de Refeições — Minha Refeição**
 
 Os dois diagramas correspondem ao cenário de uso do enunciado, ao protótipo de telas e ao diagrama de classes de domínio. As classes de domínio (Assinante, Assinatura, Plano, PreferenciaAlimentar, Cardapio, Prato, Pedido, ItemPedido, Endereco, Pagamento, CartaoDeCredito, OperadoraCartaoDeCredito) viram classes de projeto com métodos, e a elas se somam as classes de projeto novas (Controller, Collection, Processors, Proxy e Boundary).
 
