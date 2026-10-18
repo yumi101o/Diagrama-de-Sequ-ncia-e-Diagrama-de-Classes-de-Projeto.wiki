@@ -128,52 +128,15 @@ sequenceDiagram
         end
     end
 
-<html>
-<body>
-<!--StartFragment--><h3 dir="ltr" style="">1.1 Estímulos gerados pelo Ator</h3>
-
-<div dir="ltr" style="">
-Passo | Estímulo do Assinante | Mensagem que dispara
--- | -- | --
-1 | Informa o número de celular | informarCelular(celular)
-3 | Informa o código recebido por SMS | informarCodigo(codigo)
-6 | Seleciona o plano e confirma | selecionarPlano(plano)
-8 | Informa as preferências alimentares | informarPreferencias(preferencias)
-11, 14, 17 | Seleciona pratos, acompanhamentos e sobremesas | selecionarPratos(selecionados, categoria)
-21 | Informa e confirma o endereço | confirmarEndereco(endereco)
-25 | Informa os dados do cartão de crédito | informarDadosCartao(cartao)
--- | -- | --
-
-<!--EndFragment-->
-</body>
-</html>
+**1.1**
+<img width="670" height="208" alt="Captura de tela 2026-10-18 131829" src="https://github.com/user-attachments/assets/59067ae3-f025-461e-b811-ddfd1ad7b00b" />
 
 Resposta do sistema a cada estímulo: solicitarCodigo, exibirPlanos, solicitarPreferencias, exibirPratos, exibirResumoPedido, exibirPagamento e exibirConfirmacao, todas enviadas pelo Controller à tela.
 
-<html>
-<body>
-<!--StartFragment--><h3 dir="ltr" style="">1.2 Objetos participantes</h3>
+**1.2**
 
-<div dir="ltr" style="">
-Objeto | Estereótipo | Origem | Responsabilidade
--- | -- | -- | --
-:TelaAssinatura | Boundary | Nova | Recebe os estímulos do Assinante e exibe as respostas
-:AssinaturaController | Controller | Nova | Coordena o caso de uso; único destino dos estímulos vindos da tela
-:ServicoSMS | Service | Nova | Envia e valida o código de confirmação (controla as 3 tentativas do FA1)
-:Assinantes | Collection | Nova | Localiza ou cadastra o Assinante pelo celular
-:CatalogoPlanos | Collection | Nova | Fornece os planos disponíveis
-:Cardapio | Collection | Domínio | Filtra os pratos por categoria, plano e preferências
-:Assinatura | Entity | Domínio | Guarda preferências, endereço, status, pagamentos e protocolo; dona do Pedido
-:Plano | Entity | Domínio | Informa limite de refeições e valor
-:Pedido | Entity | Domínio | Guarda os itens e valida o limite do plano
-:Pagamento | Entity | Domínio | Registro de cada tentativa de cobrança
-:ProcessadorPagamento | Processor | Nova | Orquestra a autorização do pagamento
-:OperadoraCartaoProxy | Proxy | Nova | Representa a Operadora de Cartão de Crédito (ator secundário)
-:GeradorProtocolo | Processor | Nova | Gera o número de protocolo
+<img width="842" height="338" alt="Captura de tela 2026-10-18 131847" src="https://github.com/user-attachments/assets/e416c3b1-ca88-4f06-9716-ca498ecdba9f" />
 
-</div><!--EndFragment-->
-</body>
-</html>
 
 1.3 Distribuição de estímulos entre objetos
 Controller (GRASP): toda mensagem da tela vai para o AssinaturaController, que decide quem executa. A tela nunca fala com entidades.
