@@ -9,7 +9,7 @@ Por: Laura Yumi Rodrigues Shiguemori - RA: 10735619
 
 ***
 
-1. Diagrama de Sequência
+## **1. Diagrama de Sequência**
 
 Cobre o fluxo principal (passos 1 a 32) e os fluxos alternativos FA1, FA2 e FA3 como fragmentos alt. Os passos 10 a 18 (pratos, acompanhamentos e sobremesas) repetem a mesma troca de mensagens e por isso aparecem como um loop sobre as três categorias.
 
@@ -128,17 +128,22 @@ sequenceDiagram
         end
     end
 
-**1.1**
-<img width="670" height="208" alt="Captura de tela 2026-10-18 131829" src="https://github.com/user-attachments/assets/59067ae3-f025-461e-b811-ddfd1ad7b00b" />
+
+## **1.1 Estímulos gerados pelo Ator**
+
+<img width="716" height="162" alt="image" src="https://github.com/user-attachments/assets/8f5f0835-f1af-45c0-972d-c354a17fcafa" />
 
 Resposta do sistema a cada estímulo: solicitarCodigo, exibirPlanos, solicitarPreferencias, exibirPratos, exibirResumoPedido, exibirPagamento e exibirConfirmacao, todas enviadas pelo Controller à tela.
 
-**1.2**
 
-<img width="842" height="338" alt="Captura de tela 2026-10-18 131847" src="https://github.com/user-attachments/assets/e416c3b1-ca88-4f06-9716-ca498ecdba9f" />
+## **1.2 Objetos participantes**
 
 
-1.3 Distribuição de estímulos entre objetos
+<img width="850" height="298" alt="image" src="https://github.com/user-attachments/assets/cfe64668-7545-4537-9127-2aa548804de2" />
+
+
+**## 1.3 Distribuição de estímulos entre objetos**
+
 Controller (GRASP): toda mensagem da tela vai para o AssinaturaController, que decide quem executa. A tela nunca fala com entidades.
 Information Expert: quem tem a informação executa. O Plano informa limite e valor; o Pedido valida o limite; a Assinatura calcula o valor total porque conhece o plano.
 Lei de Demeter: o Controller conversa com a Assinatura, e é ela quem aciona Pedido, Plano e Pagamento. Por isso obterItensPedido(), adicionarItensAoPedido() e registrarPagamento() existem na Assinatura, e o Controller não alcança o Pedido diretamente.
@@ -148,147 +153,42 @@ Criação (GRASP Creator): Assinatura cria o Pagamento (ela o agrega e tem os da
 
 ***
 
+# **2. Diagrama de Classes de Projeto**
+
+
 <img width="869" height="733" alt="image" src="https://github.com/user-attachments/assets/f048a878-4c87-407b-8fc7-11894ddc8f76" />
 
 A OperadoraCartaoProxy é a representação, no projeto, da classe de domínio OperadoraCartaoDeCredito: o domínio modela a operadora como conceito, o projeto a acessa por um proxy.
 
-2.1 Classes de projeto novas geradas pelo diagrama de sequência
+## **2.1 Classes de projeto novas geradas pelo diagrama de sequência**
 
-<html>
-<body>
-<!--StartFragment-->
-Classe nova | Tipo | Por que surgiu
--- | -- | --
-TelaAssinatura | Boundary | Alguém precisa receber os estímulos do ator e exibir as respostas (telas do protótipo)
-AssinaturaController | Controller | Coordena o caso de uso e evita que a tela converse com entidades
-ServicoSMS | Service | Envio e validação do código (passos 2 a 4) e contagem de tentativas do FA1
-Assinantes | Collection | Localizar ou cadastrar o Assinante pelo celular
-CatalogoPlanos | Collection | Reunir e listar os planos disponíveis (passo 5)
-Cardapio | Collection | Reunir e filtrar os pratos (passos 10, 13 e 16); é o conceito de domínio que no projeto assume papel de coleção
-ProcessadorPagamento | Processor | Isola a autorização do pagamento do Controller (passo 26)
-OperadoraCartaoProxy | Proxy | Isola a integração com o ator secundário (passos 26 e 27)
-GeradorProtocolo | Processor | Responsabilidade única de gerar o protocolo (passo 30)
-ResultadoAutorizacao | Value Object | Transporta o retorno da operadora (aprovado e id da transação)
-
-<!--EndFragment-->
-</body>
-</html>
+<img width="874" height="239" alt="image" src="https://github.com/user-attachments/assets/038e701d-52c3-46c1-94d4-b13d9a2d1bda" />
 
 
 ***
 
-3. Mapeamento: mensagens da sequência → métodos das classes
+## **3. Mapeamento: mensagens da sequência → métodos das classes**
 
-<html>
-<body>
-<!--StartFragment-->
-Mensagem no diagrama de sequência | Classe que a recebe | Assinatura no diagrama de classes
--- | -- | --
-informarCelular(celular) | TelaAssinatura | +informarCelular(celular: String)
-iniciarAssinatura(celular) | AssinaturaController | +iniciarAssinatura(celular: String)
-enviarCodigo(celular) | ServicoSMS | +enviarCodigo(celular: String)
-solicitarCodigo() | TelaAssinatura | +solicitarCodigo()
-informarCodigo(codigo) | TelaAssinatura | +informarCodigo(codigo: String)
-validarCodigo(codigo) | AssinaturaController | +validarCodigo(codigo: String)
-validar(celular, codigo) | ServicoSMS | +validar(celular: String, codigo: String): boolean
-obterOuCadastrar(celular) | Assinantes | +obterOuCadastrar(celular: String): Assinante
-listarPlanos() | CatalogoPlanos | +listarPlanos(): List<Plano>
-exibirPlanos(planos) | TelaAssinatura | +exibirPlanos(planos: List<Plano>)
-selecionarPlano(plano) | TelaAssinatura | +selecionarPlano(plano: Plano)
-confirmarPlano(plano) | AssinaturaController | +confirmarPlano(plano: Plano)
-create(assinante, plano) | Assinatura | construtor de Assinatura
-solicitarPreferencias() | TelaAssinatura | +solicitarPreferencias()
-informarPreferencias(preferencias) | TelaAssinatura | +informarPreferencias(preferencias: List<PreferenciaAlimentar>)
-registrarPreferencias(preferencias) | AssinaturaController | +registrarPreferencias(preferencias: List<PreferenciaAlimentar>)
-definirPreferencias(preferencias) | Assinatura | +definirPreferencias(preferencias: List<PreferenciaAlimentar>)
-buscarPratos(categoria, plano, preferencias) | Cardapio | +buscarPratos(categoria: TipoItem, plano: Plano, preferencias: List<PreferenciaAlimentar>): List<Prato>
-exibirPratos(pratos, categoria) | TelaAssinatura | +exibirPratos(pratos: List<Prato>, categoria: TipoItem)
-selecionarPratos(selecionados, categoria) | TelaAssinatura | +selecionarPratos(selecionados: List<Prato>, categoria: TipoItem)
-adicionarItens(selecionados, categoria) | AssinaturaController | +adicionarItens(selecionados: List<Prato>, categoria: TipoItem)
-adicionarItensAoPedido(selecionados, categoria) | Assinatura | +adicionarItensAoPedido(selecionados: List<Prato>, categoria: TipoItem): boolean
-getQuantidadeRefeicoes() | Plano | +getQuantidadeRefeicoes(): int
-adicionarItens(selecionados, categoria, limite) | Pedido | +adicionarItens(pratos: List<Prato>, categoria: TipoItem, limite: int): boolean
-obterItensPedido() | Assinatura | +obterItensPedido(): List<ItemPedido>
-obterComposicao() | Pedido | +obterComposicao(): List<ItemPedido>
-exibirResumoPedido(itens) | TelaAssinatura | +exibirResumoPedido(itens: List<ItemPedido>)
-confirmarEndereco(endereco) | TelaAssinatura | +confirmarEndereco(endereco: Endereco)
-registrarEndereco(endereco) | AssinaturaController | +registrarEndereco(endereco: Endereco)
-definirEnderecoEntrega(endereco) | Assinatura | +definirEnderecoEntrega(endereco: Endereco)
-alterarStatus(AGUARDANDO_PAGAMENTO) | Assinatura | +alterarStatus(status: StatusAssinatura)
-calcularValorTotal() | Assinatura | +calcularValorTotal(): BigDecimal
-getValor() | Plano | +getValor(): BigDecimal
-exibirPagamento(valorTotal) | TelaAssinatura | +exibirPagamento(valorTotal: BigDecimal)
-informarDadosCartao(cartao) | TelaAssinatura | +informarDadosCartao(cartao: CartaoDeCredito)
-processarPagamento(cartao) | AssinaturaController | +processarPagamento(cartao: CartaoDeCredito)
-autorizar(cartao, valorTotal) | ProcessadorPagamento | +autorizar(cartao: CartaoDeCredito, valor: BigDecimal): ResultadoAutorizacao
-solicitarAutorizacao(cartao, valorTotal) | OperadoraCartaoProxy | +solicitarAutorizacao(cartao: CartaoDeCredito, valor: BigDecimal): ResultadoAutorizacao
-registrarPagamento(resultado, valorTotal, cartao) | Assinatura | +registrarPagamento(resultado: ResultadoAutorizacao, valor: BigDecimal, cartao: CartaoDeCredito)
-create(valorTotal, resultado, cartao) | Pagamento | construtor de Pagamento
-exibirErro(mensagem) | TelaAssinatura | +exibirErro(mensagem: String)
-ativar() | Assinatura | +ativar()
-aprovar() | Pedido | +aprovar()
-gerar() | GeradorProtocolo | +gerar(): String
-definirProtocolo(protocolo) | Assinatura | +definirProtocolo(protocolo: String)
-exibirConfirmacao(assinatura) | TelaAssinatura | +exibirConfirmacao(assinatura: Assinatura)
-mostrarConfirmacao() | TelaAssinatura | +mostrarConfirmacao()
+<img width="1194" height="511" alt="image" src="https://github.com/user-attachments/assets/d81ec7c3-2d0a-46e4-bacc-70ca69cd44b4" />
 
-<!--EndFragment-->
-</body>
-</html>
+<img width="1192" height="423" alt="image" src="https://github.com/user-attachments/assets/16e4e86c-01af-47f5-9af4-10a824283d8e" />
+
 
 Dentro de registrarPagamento, a Assinatura também chama Assinante.adicionarCartao(cartao), o que mantém a associação de domínio Assinante–CartaoDeCredito. Essa chamada interna não aparece no diagrama de sequência para não poluí-lo.
 
 
 ***
 
-4. Mapeamento: relacionamentos da sequência → diagrama de classes
+**## 4. Mapeamento: relacionamentos da sequência → diagrama de classes**
 
-<html>
-<body>
-<!--StartFragment-->
-Interação observada na sequência | Relacionamento no diagrama de classes | Tipo
--- | -- | --
-TelaAssinatura envia todas as mensagens ao Controller | TelaAssinatura ..> AssinaturaController | Dependência
-Controller cria a Assinatura e mantém a referência durante o caso de uso | AssinaturaController --> Assinatura | Associação (cria e gerencia)
-Controller usa ServicoSMS, Assinantes, CatalogoPlanos, Cardapio, ProcessadorPagamento e GeradorProtocolo pontualmente, sem tê-los como parte | AssinaturaController ..> (cada um) | Dependência
-ProcessadorPagamento chama o proxy só durante a autorização | ProcessadorPagamento ..> OperadoraCartaoProxy | Dependência
-Proxy devolve um ResultadoAutorizacao | OperadoraCartaoProxy ..> ResultadoAutorizacao | Dependência
-Assinantes, CatalogoPlanos e Cardapio mantêm coleções de objetos que existem independentemente | Assinantes o-- Assinante, CatalogoPlanos o-- Plano, Cardapio o-- Prato | Agregação
-Assinatura consulta Plano.getQuantidadeRefeicoes() e getValor() | Assinatura --> Plano | Associação
-Assinatura cria e delega ao Pedido, que não existe fora dela | Assinatura *-- Pedido | Composição
-Pedido guarda os itens montados no loop de seleção | Pedido *-- ItemPedido | Composição
-Cada ItemPedido aponta para um Prato já existente no cardápio | ItemPedido --> Prato | Associação
-Assinatura guarda o endereço informado, exclusivo dela | Assinatura *-- Endereco | Composição
-Assinatura cria um Pagamento a cada tentativa (inclusive reprovadas, como no FA3) | Assinatura o-- Pagamento (0..*) | Agregação
-Pagamento guarda o cartão usado; Assinante.adicionarCartao mantém o cartão do assinante | Pagamento --> CartaoDeCredito, Assinante --> CartaoDeCredito | Associação
-Assinatura.definirPreferencias(...) recebe tipos de preferência compartilhados | Assinatura -- PreferenciaAlimentar (0..* ↔ 0..*) | Associação
-Assinante é obtido por Assinantes e ligado à Assinatura no create | Assinante --> Assinatura | Associação
-
-<!--EndFragment-->
-</body>
-</html>
+<img width="1078" height="395" alt="image" src="https://github.com/user-attachments/assets/cc5bc087-455e-4c3f-8744-b401a7dc47be" />
 
 
 ***
 
 5. Correspondência com o protótipo
 
-<html>
-<body>
-<!--StartFragment-->
-Tela do protótipo | Trecho do diagrama de sequência
--- | --
-ScreenAuth | informarCelular, enviarCodigo, informarCodigo, validar (FA1 como alerta de erro)
-ScreenPlans | listarPlanos, exibirPlanos, selecionarPlano, confirmarPlano
-ScreenPreferences | informarPreferencias, registrarPreferencias, definirPreferencias
-ScreenMenu (3 abas) | loop de buscarPratos / exibirPratos / adicionarItens; FA2 como barra de cota cheia e botões desabilitados
-ScreenCheckout | obterItensPedido, exibirResumoPedido, confirmarEndereco, registrarEndereco
-ScreenPayment | calcularValorTotal, exibirPagamento, informarDadosCartao, autorizar, solicitarAutorizacao; FA3 como alerta e botão bloqueado
-ScreenSuccess | ativar, aprovar, gerar, definirProtocolo, exibirConfirmacao
-
-<!--EndFragment-->
-</body>
-</html>
+<img width="918" height="181" alt="image" src="https://github.com/user-attachments/assets/16d2b6f8-6946-417b-a123-c693ce1e2789" />
 
 
 ***
