@@ -1,5 +1,7 @@
 # **Cenário de Uso: Assinar Plano de Refeições — Minha Refeição**
 
+[Checklist_Autoavaliacao_Sequencia_Classes_Projeto (1).docx](https://github.com/user-attachments/files/33992247/Checklist_Autoavaliacao_Sequencia_Classes_Projeto.1.docx)
+
 Os dois diagramas correspondem ao cenário de uso do enunciado, ao protótipo de telas e ao diagrama de classes de domínio. As classes de domínio (Assinante, Assinatura, Plano, PreferenciaAlimentar, Cardapio, Prato, Pedido, ItemPedido, Endereco, Pagamento, CartaoDeCredito, OperadoraCartaoDeCredito) viram classes de projeto com métodos, e a elas se somam as classes de projeto novas (Controller, Collection, Processors, Proxy e Boundary).
 
 Os blocos Mermaid podem ser colados direto em uma página da Wiki do GitHub, que os renderiza.
