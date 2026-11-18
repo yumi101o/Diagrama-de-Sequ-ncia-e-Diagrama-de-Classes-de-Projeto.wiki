@@ -4,131 +4,18 @@
 
 Os dois diagramas correspondem ao cenário de uso do enunciado, ao protótipo de telas e ao diagrama de classes de domínio. As classes de domínio (Assinante, Assinatura, Plano, PreferenciaAlimentar, Cardapio, Prato, Pedido, ItemPedido, Endereco, Pagamento, CartaoDeCredito, OperadoraCartaoDeCredito) viram classes de projeto com métodos, e a elas se somam as classes de projeto novas (Controller, Collection, Processors, Proxy e Boundary).
 
-Os blocos Mermaid podem ser colados direto em uma página da Wiki do GitHub, que os renderiza.
-
 Por: Laura Yumi Rodrigues Shiguemori - RA: 10735619
 
 
 ***
 
 ## **1. Diagrama de Sequência**
+<img width="4096" height="3560" alt="image" src="https://github.com/user-attachments/assets/5e3f577d-5085-4d77-ae47-7481e23ba31e" />
 
-Cobre o fluxo principal (passos 1 a 32) e os fluxos alternativos FA1, FA2 e FA3 como fragmentos alt. Os passos 10 a 18 (pratos, acompanhamentos e sobremesas) repetem a mesma troca de mensagens e por isso aparecem como um loop sobre as três categorias.
-
-sequenceDiagram
-    actor Assinante
-    participant Tela as :TelaAssinatura
-    participant Ctrl as :AssinaturaController
-    participant SMS as :ServicoSMS
-    participant Assinantes as :Assinantes
-    participant Catalogo as :CatalogoPlanos
-    participant Cardapio as :Cardapio
-    participant Assinatura as :Assinatura
-    participant Plano as :Plano
-    participant Pedido as :Pedido
-    participant PagObj as :Pagamento
-    participant Pagto as :ProcessadorPagamento
-    participant Operadora as :OperadoraCartaoProxy
-    participant Protocolo as :GeradorProtocolo
-
-    %% Passos 1 a 4
-    Assinante ->> Tela: informarCelular(celular)
-    Tela ->> Ctrl: iniciarAssinatura(celular)
-    Ctrl ->> SMS: enviarCodigo(celular)
-    SMS -->> Ctrl: codigoEnviado
-    Ctrl -->> Tela: solicitarCodigo()
-    Assinante ->> Tela: informarCodigo(codigo)
-    Tela ->> Ctrl: validarCodigo(codigo)
-    Ctrl ->> SMS: validar(celular, codigo)
-    SMS -->> Ctrl: valido : boolean
-
-    alt FA1 — código inválido
-        Ctrl -->> Tela: exibirErro("código inválido")
-        Tela -->> Assinante: solicita nova tentativa
-        Note over Ctrl,SMS: após 3 tentativas inválidas o ServicoSMS bloqueia a validação e o Controller chama enviarCodigo(celular) novamente
-    else código válido
-        Ctrl ->> Assinantes: obterOuCadastrar(celular)
-        Assinantes -->> Ctrl: assinante : Assinante
-
-        %% Passos 5 e 6
-        Ctrl ->> Catalogo: listarPlanos()
-        Catalogo -->> Ctrl: planos : List~Plano~
-        Ctrl -->> Tela: exibirPlanos(planos)
-        Assinante ->> Tela: selecionarPlano(plano)
-        Tela ->> Ctrl: confirmarPlano(plano)
-        Ctrl ->> Assinatura: create(assinante, plano)
-
-        %% Passos 7 a 9
-        Ctrl -->> Tela: solicitarPreferencias()
-        Assinante ->> Tela: informarPreferencias(preferencias)
-        Tela ->> Ctrl: registrarPreferencias(preferencias)
-        Ctrl ->> Assinatura: definirPreferencias(preferencias)
-
-        %% Passos 10 a 18
-        loop para cada categoria em {PRATO_PRINCIPAL, ACOMPANHAMENTO, SOBREMESA}
-            Ctrl ->> Cardapio: buscarPratos(categoria, plano, preferencias)
-            Cardapio -->> Ctrl: pratos : List~Prato~
-            Ctrl -->> Tela: exibirPratos(pratos, categoria)
-            Assinante ->> Tela: selecionarPratos(selecionados, categoria)
-            Tela ->> Ctrl: adicionarItens(selecionados, categoria)
-            Ctrl ->> Assinatura: adicionarItensAoPedido(selecionados, categoria)
-            Assinatura ->> Plano: getQuantidadeRefeicoes()
-            Plano -->> Assinatura: limite : int
-            Assinatura ->> Pedido: adicionarItens(selecionados, categoria, limite)
-            Pedido -->> Assinatura: adicionado : boolean
-
-            alt FA2 — adicionado = false (limite do plano excedido)
-                Assinatura -->> Ctrl: false
-                Ctrl -->> Tela: exibirErro("limite de refeições do plano excedido")
-                Tela -->> Assinante: solicita ajuste da seleção
-            end
-        end
-
-        %% Passo 19
-        Ctrl ->> Assinatura: obterItensPedido()
-        Assinatura ->> Pedido: obterComposicao()
-        Pedido -->> Assinatura: itens : List~ItemPedido~
-        Assinatura -->> Ctrl: itens
-        Ctrl -->> Tela: exibirResumoPedido(itens)
-
-        %% Passos 20 a 22
-        Assinante ->> Tela: confirmarEndereco(endereco)
-        Tela ->> Ctrl: registrarEndereco(endereco)
-        Ctrl ->> Assinatura: definirEnderecoEntrega(endereco)
-
-        %% Passos 23 e 24
-        Ctrl ->> Assinatura: alterarStatus(AGUARDANDO_PAGAMENTO)
-        Ctrl ->> Assinatura: calcularValorTotal()
-        Assinatura ->> Plano: getValor()
-        Plano -->> Assinatura: valor : BigDecimal
-        Assinatura -->> Ctrl: valorTotal : BigDecimal
-        Ctrl -->> Tela: exibirPagamento(valorTotal)
-
-        %% Passos 25 a 28
-        Assinante ->> Tela: informarDadosCartao(cartao)
-        Tela ->> Ctrl: processarPagamento(cartao)
-        Ctrl ->> Pagto: autorizar(cartao, valorTotal)
-        Pagto ->> Operadora: solicitarAutorizacao(cartao, valorTotal)
-        Operadora -->> Pagto: resultado : ResultadoAutorizacao
-        Pagto -->> Ctrl: resultado
-        Ctrl ->> Assinatura: registrarPagamento(resultado, valorTotal, cartao)
-        Assinatura ->> PagObj: create(valorTotal, resultado, cartao)
-
-        alt FA3 — pagamento não autorizado
-            Ctrl -->> Tela: exibirErro("pagamento não autorizado")
-            Tela -->> Assinante: solicita outro cartão ou encerra o processo
-            Note over Assinatura: status permanece AGUARDANDO_PAGAMENTO; com novo cartão o fluxo retorna a processarPagamento(cartao)
-        else pagamento autorizado
-            %% Passos 29 a 32
-            Ctrl ->> Assinatura: ativar()
-            Assinatura ->> Pedido: aprovar()
-            Ctrl ->> Protocolo: gerar()
-            Protocolo -->> Ctrl: protocolo : String
-            Ctrl ->> Assinatura: definirProtocolo(protocolo)
-            Ctrl -->> Tela: exibirConfirmacao(assinatura)
-            Tela -->> Assinante: mostrarConfirmacao()
-        end
-    end
+correção: O código Mermaid do diagrama de sequência não era renderizado: a Note do FA3
+   continha ponto e vírgula (";"), que o Mermaid interpreta como separador de
+   comandos e que causava erro de sintaxe. O ";" foi trocado por travessão ("—") e o
+   diagrama foi regenerado como imagem (seção 1). O conteúdo do diagrama não mudou.
 
 
 ## **1.1 Estímulos gerados pelo Ator**
@@ -144,13 +31,13 @@ Resposta do sistema a cada estímulo: solicitarCodigo, exibirPlanos, solicitarPr
 <img width="850" height="298" alt="image" src="https://github.com/user-attachments/assets/cfe64668-7545-4537-9127-2aa548804de2" />
 
 
-**## 1.3 Distribuição de estímulos entre objetos**
+## **1.3 Distribuição de estímulos entre objetos**
 
-Controller (GRASP): toda mensagem da tela vai para o AssinaturaController, que decide quem executa. A tela nunca fala com entidades.
-Information Expert: quem tem a informação executa. O Plano informa limite e valor; o Pedido valida o limite; a Assinatura calcula o valor total porque conhece o plano.
-Lei de Demeter: o Controller conversa com a Assinatura, e é ela quem aciona Pedido, Plano e Pagamento. Por isso obterItensPedido(), adicionarItensAoPedido() e registrarPagamento() existem na Assinatura, e o Controller não alcança o Pedido diretamente.
-Baixo acoplamento com o ator secundário: o Controller só conhece o ProcessadorPagamento; o contato com a operadora fica isolado no proxy.
-Criação (GRASP Creator): Assinatura cria o Pagamento (ela o agrega e tem os dados para inicializá-lo) e o Controller cria a Assinatura ao confirmar o plano.
+- **Controller (GRASP):** toda mensagem da tela vai para o AssinaturaController, que decide quem executa. A tela não altera entidades: ela apenas recebe do Controller os dados a exibir (planos, pratos, itens do pedido, assinatura confirmada) e devolve ao Controller as escolhas do ator.
+- **Information Expert:** quem tem a informação executa. O Plano informa limite e valor; o Pedido valida o limite; a Assinatura calcula o valor total porque conhece o plano.
+- **Lei de Demeter:** o Controller conversa com a Assinatura, e é ela quem aciona Pedido, Plano e Pagamento. Por isso obterItensPedido(), adicionarItensAoPedido() e registrarPagamento() existem na Assinatura, e o Controller não alcança o Pedido diretamente.
+- **Baixo acoplamento com o ator secundário:** o Controller só conhece o ProcessadorPagamento; o contato com a operadora fica isolado no proxy.
+- **Criação (GRASP Creator):** Assinatura cria o Pagamento (ela o agrega e tem os dados para inicializá-lo) e o Controller cria a Assinatura ao confirmar o plano.
 
 
 ***
@@ -181,26 +68,34 @@ Dentro de registrarPagamento, a Assinatura também chama Assinante.adicionarCart
 
 ***
 
-**## 4. Mapeamento: relacionamentos da sequência → diagrama de classes**
+## **4. Mapeamento: relacionamentos da sequência → diagrama de classes**
 
 <img width="1078" height="395" alt="image" src="https://github.com/user-attachments/assets/cc5bc087-455e-4c3f-8744-b401a7dc47be" />
 
 
 ***
 
-5. Correspondência com o protótipo
+## **5. Correspondência com o protótipo**
 
 <img width="918" height="181" alt="image" src="https://github.com/user-attachments/assets/16d2b6f8-6946-417b-a123-c693ce1e2789" />
 
 
 ***
 
+## **6. Checklist de autoavaliação**
+
+O checklist também está disponível em arquivo Word, no link no topo desta página. Abaixo, o texto completo (clique para expandir).
+
+<details>
+<summary>Ver checklist de autoavaliação (texto)</summary>
+
+```text
 CHECKLIST DE AUTOAVALIAÇÃO — PREENCHIDO
 Diagramas de Sequência e de Classes de Projeto | 20% da nota N2
 Projeto: Minha Refeição – Serviço de Assinatura de Marmitas
 Grupo: ______________________   Cenário de uso: Assinar Plano de Refeições   Data: 26/10/2026
 
-Evidência: seções do arquivo diagrama-sequencia-e-classes.md (link da página da Wiki a preencher pelo grupo).
+Evidência: seções desta página da Wiki.
 Legenda: [X] marcado. Sim / Parcial / Não.
 
 ================================================================
@@ -399,22 +294,5 @@ PONTUAÇÃO ESTIMADA (referência; a nota é atribuída pelo docente)
 ---------------------------------
 TOTAL ESTIMADO .......... 7,7 / 10
 
-================================================================
-CORREÇÕES A AFIRMAÇÕES ANTERIORES
-================================================================
 
-1. Foi dito que "todo método do diagrama de classes aparece em alguma mensagem".
-   Isso não é verdade para Assinante.adicionarCartao.
-2. A seção 5 do documento afirma que o protótipo mostra FA1, FA2 e FA3; o arquivo
-   atual do protótipo não mostra.
-3. Registrar o Pagamento mesmo quando reprovado é uma interpretação, coerente com a
-   multiplicidade 0..* do domínio. O enunciado só diz "registra o pagamento" após a
-   aprovação. O grupo deve decidir isso conscientemente.
-
-CORREÇÕES DE MAIOR IMPACTO SUGERIDAS
-- Loops de tentativa no FA1 e no FA3.
-- opt no FA2.
-- Guardas booleanas ([valido = false]).
-- Tipos nos parâmetros do diagrama de sequência.
-- iniciarPagamento() na Assinatura.
-- Dependências que faltam no diagrama de classes.
+</details>
