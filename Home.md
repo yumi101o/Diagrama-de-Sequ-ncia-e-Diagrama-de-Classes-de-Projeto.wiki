@@ -10,7 +10,7 @@ Por: Laura Yumi Rodrigues Shiguemori - RA: 10735619
 ***
 
 ## **1. Diagrama de Sequência**
-<img width="4096" height="3560" alt="image" src="https://github.com/user-attachments/assets/5e3f577d-5085-4d77-ae47-7481e23ba31e" />
+<img alt="Diagrama de Sequência — Assinar Plano de Refeições" src="https://github.com/user-attachments/assets/5e3f577d-5085-4d77-ae47-7481e23ba31e" width="100%">
 
 correção: O código Mermaid do diagrama de sequência não era renderizado: a Note do FA3
    continha ponto e vírgula (";"), que o Mermaid interpreta como separador de
